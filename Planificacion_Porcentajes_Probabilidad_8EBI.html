@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planificación · Porcentajes y Probabilidad · 8.° EBI · Lucas Barboza</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --teal: #0F6E56;
+      --teal-mid: #1D9E75;
+      --teal-soft: #5DCAA5;
+      --teal-light: #E1F5EE;
+      --teal-pale: #9FE1CB;
+      --amber: #854F0B;
+      --amber-mid: #BA7517;
+      --amber-light: #FAEEDA;
+      --amber-pale: #FAC775;
+      --purple: #3C3489;
+      --purple-mid: #534AB7;
+      --purple-light: #EEEDFE;
+      --purple-pale: #CECBF6;
+      --bg: #F3F7F5;
+      --surface: #FFFFFF;
+      --text: #0D1F1A;
+      --muted: #4A6358;
+      --border: rgba(0,0,0,0.08);
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-xl: 22px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .page { max-width: 820px; margin: 0 auto; }
+
+    /* ── Hero ── */
+    .hero {
+      background: var(--teal);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem 2.2rem 2rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: rgba(29,158,117,0.22);
+      top: -100px; right: -70px;
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      background: rgba(186,117,23,0.15);
+      bottom: -50px; left: 80px;
+      pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(250,199,117,0.28);
+      color: #FAC775;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      color: #fff;
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 0.5rem;
+      position: relative;
+    }
+    .hero-sub { color: var(--teal-pale); font-size: 14px; margin-bottom: 1.5rem; position: relative; }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; position: relative; }
+    .pill {
+      background: rgba(255,255,255,0.1);
+      color: #fff; font-size: 12px;
+      padding: 5px 14px; border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .pill strong { color: var(--teal-pale); font-weight: 700; }
+
+    /* ── Situación disparadora ── */
+    .spark {
+      background: var(--amber-light);
+      border: 1.5px solid var(--amber-pale);
+      border-left: 5px solid var(--amber-mid);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .spark-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .spark-body  { font-size: 13px; color: #633806; line-height: 1.65; }
+    .spark-body em { font-style: italic; color: var(--amber); }
+    .spark-qs { margin-top: 8px; padding-left: 0; list-style: none; }
+    .spark-qs li { font-size: 12px; color: #633806; padding: 3px 0 3px 14px; position: relative; line-height: 1.5; }
+    .spark-qs li::before { content: '?'; position: absolute; left: 0; font-weight: 700; color: var(--amber-mid); }
+
+    /* ── Nav ── */
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px; margin-bottom: 1.5rem;
+    }
+    @media (max-width: 600px) {
+      .nav { grid-template-columns: repeat(3, 1fr); }
+      .hero h1 { font-size: 19px; }
+    }
+    .nav-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 0.75rem 0.4rem; cursor: pointer;
+      text-align: center; transition: background 0.15s, border-color 0.15s;
+      font-family: inherit;
+    }
+    .nav-btn:hover { background: var(--teal-light); border-color: var(--teal-mid); }
+    .nav-btn.active { border: 2px solid var(--teal-mid); background: var(--teal-light); }
+    .nav-icon  { font-size: 18px; margin-bottom: 5px; display: block; }
+    .nav-label { font-size: 11px; color: var(--muted); font-weight: 600; display: block; line-height: 1.3; }
+    .nav-btn.active .nav-label { color: var(--teal); }
+
+    /* ── Sections ── */
+    .section { display: none; animation: fadeIn 0.22s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-title {
+      font-size: 18px; font-weight: 700; color: var(--teal);
+      margin-bottom: 1.1rem; padding-bottom: 0.6rem;
+      border-bottom: 2.5px solid var(--teal-mid);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 0.75rem;
+    }
+    .card-teal   { border-left: 4px solid var(--teal-mid); }
+    .card-amber  { border-left: 4px solid var(--amber-mid); }
+    .card-purple { border-left: 4px solid var(--purple-mid); }
+    .card-dark   { border-left: 4px solid var(--teal); }
+
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; user-select: none; gap: 10px;
+    }
+    .card-header-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+    .card-title    { font-size: 14px; font-weight: 700; color: var(--text); }
+    .card-subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .chevron { font-size: 11px; color: var(--muted); transition: transform 0.2s; flex-shrink: 0; }
+    .chevron.open { transform: rotate(180deg); }
+    .card-body { margin-top: 0.85rem; display: none; }
+    .card-body.open { display: block; }
+
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 11px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+    .badge-teal   { background: var(--teal-light); color: var(--teal); }
+    .badge-amber  { background: var(--amber-light); color: var(--amber); }
+    .badge-purple { background: var(--purple-light); color: var(--purple); }
+
+    /* ── Highlight box ── */
+    .highlight {
+      background: var(--teal-light); border: 1px solid var(--teal-pale);
+      border-radius: var(--radius-md); padding: 0.75rem 1rem; margin-bottom: 0.75rem;
+    }
+    .highlight p { font-size: 13px; color: var(--teal); line-height: 1.6; }
+
+    /* ── Clases detail ── */
+    .clases-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 0.75rem; }
+    @media (max-width: 500px) { .clases-grid { grid-template-columns: 1fr; } }
+    .clase-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 0.6rem 0.8rem;
+    }
+    .clase-num  { font-size: 10px; font-weight: 700; color: var(--teal-mid); text-transform: uppercase; letter-spacing: 0.06em; }
+    .clase-name { font-size: 12px; font-weight: 600; color: var(--text); margin-top: 2px; line-height: 1.4; }
+    .clase-desc { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+
+    /* ── Timeline ── */
+    .tl-item { display: flex; gap: 1rem; margin-bottom: 0; }
+    .tl-week { min-width: 88px; font-size: 11px; font-weight: 700; color: var(--muted); padding-top: 4px; text-align: right; }
+    .tl-line { display: flex; flex-direction: column; align-items: center; }
+    .tl-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--teal-mid); flex-shrink: 0; margin-top: 4px; }
+    .tl-dot.amber  { background: var(--amber-mid); }
+    .tl-dot.purple { background: var(--purple-mid); }
+    .tl-dot.dark   { background: var(--teal); }
+    .tl-connector  { width: 2px; flex: 1; background: #A8DDD0; min-height: 18px; }
+    .tl-content {
+      flex: 1; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 0.55rem 0.85rem; margin-bottom: 0.5rem;
+    }
+    .tl-name { font-size: 13px; font-weight: 700; color: var(--teal); }
+    .tl-desc { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+    .tl-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-top: 5px; }
+    .tl-tag.porc   { background: var(--teal-light); color: var(--teal); }
+    .tl-tag.prob   { background: var(--purple-light); color: var(--purple); }
+    .tl-tag.cierre { background: var(--amber-light); color: var(--amber); }
+
+    /* ── Objetivos ── */
+    .obj-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 8px; }
+    .obj-head { padding: 0.8rem 1rem; cursor: pointer; display: flex; align-items: flex-start; gap: 10px; user-select: none; transition: background 0.12s; }
+    .obj-head:hover { background: #F0FBF7; }
+    .obj-num { min-width: 26px; height: 26px; background: var(--teal-mid); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+    .obj-num.purple { background: var(--purple-mid); }
+    .obj-text { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.5; flex: 1; }
+    .obj-indicators { display: none; padding: 0 1rem 0.85rem 3rem; border-top: 1px solid var(--border); background: #F5FDF9; }
+    .obj-indicators.open { display: block; }
+    .obj-indicators ul { list-style: none; padding: 0; margin-top: 0.6rem; }
+    .obj-indicators li { font-size: 12px; color: var(--muted); padding: 4px 0 4px 15px; position: relative; line-height: 1.5; }
+    .obj-indicators li::before { content: ''; position: absolute; left: 0; top: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--teal-mid); }
+
+    /* ── Block label ── */
+    .block-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; padding: 4px 12px; border-radius: 20px;
+      display: inline-block; margin-bottom: 0.6rem;
+    }
+    .block-label.porc   { background: var(--teal-light); color: var(--teal); }
+    .block-label.prob   { background: var(--purple-light); color: var(--purple); }
+
+    /* ── Nice list ── */
+    ul.nice-list { list-style: none; padding: 0; }
+    ul.nice-list li { font-size: 13px; color: var(--muted); padding: 6px 0 6px 16px; position: relative; border-bottom: 1px solid var(--border); line-height: 1.5; }
+    ul.nice-list li:last-child { border-bottom: none; }
+    ul.nice-list li::before { content: ''; position: absolute; left: 0; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: var(--teal-mid); }
+
+    /* ── Eval ── */
+    .eval-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+    .eval-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.2rem; text-align: center; }
+    .eval-icon   { font-size: 26px; margin-bottom: 8px; }
+    .eval-type   { font-size: 14px; font-weight: 700; color: var(--teal); margin-bottom: 4px; }
+    .eval-moment { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .eval-desc   { font-size: 12px; color: var(--muted); line-height: 1.55; text-align: left; }
+
+    /* ── Met group title ── */
+    .met-group-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+
+    /* ── Footer ── */
+    .footer-bar {
+      background: var(--teal); border-radius: var(--radius-xl);
+      padding: 1.1rem 1.8rem; margin-top: 1.8rem;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .footer-name { color: #fff; font-size: 14px; font-weight: 700; }
+    .footer-meta { color: var(--teal-pale); font-size: 12px; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-tag">Matemática · EBI</div>
+    <h1>Porcentajes y Probabilidad</h1>
+    <p class="hero-sub">Unidad · 8.° año · Educación Básica Integrada</p>
+    <div class="hero-pills">
+      <div class="pill"><strong>Docente:</strong> Lucas Barboza</div>
+      <div class="pill"><strong>Duración:</strong> 6 semanas · 30 clases</div>
+      <div class="pill"><strong>Año:</strong> 2026</div>
+      <div class="pill"><strong>Área:</strong> Matemática</div>
+    </div>
+  </div>
+
+  <!-- Situación disparadora -->
+  <div class="spark">
+    <div class="spark-title">⚡ Situación disparadora — El corredor</div>
+    <div class="spark-body">
+      <em>Un corredor avanza el 25% de lo que le falta de carrera, descansa, luego corre el 25% de lo que le queda, descansa, y repite indefinidamente. Pepe dice que el corredor ganará; Antonio dice que nunca llegará a la meta.</em>
+      <ul class="spark-qs" style="margin-top: 8px;">
+        <li>¿Quién creés que tiene razón? ¿Por qué?</li>
+        <li>¿Por qué Antonio cree que nunca terminará?</li>
+        <li>¿Después de cuántos descansos el corredor habrá superado el 60% de la carrera?</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showSection('contenidos', this)">
+      <span class="nav-icon">📚</span>
+      <span class="nav-label">Contenidos</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('clases', this)">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">Clases</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('previos', this)">
+      <span class="nav-icon">🔑</span>
+      <span class="nav-label">Saberes previos</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('objetivos', this)">
+      <span class="nav-icon">🎯</span>
+      <span class="nav-label">Objetivos</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('metodologia', this)">
+      <span class="nav-icon">🛠</span>
+      <span class="nav-label">Metodología</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('evaluacion', this)">
+      <span class="nav-icon">✅</span>
+      <span class="nav-label">Evaluación</span>
+    </button>
+  </nav>
+
+  <!-- ── CONTENIDOS ── -->
+  <div id="sec-contenidos" class="section active">
+    <div class="section-title">📚 Contenidos de la unidad</div>
+
+    <div class="highlight">
+      <p>La unidad se organiza en dos bloques: <strong>Porcentajes</strong> (semanas 1–4) y <strong>Probabilidad</strong> (semanas 5–6). La situación disparadora del corredor hila ambos bloques y se retoma a lo largo de la unidad.</p>
+    </div>
+
+    <div class="block-label porc">Bloque 1 · Porcentajes</div>
+
+    <div class="card card-teal">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-header-left">
+          <span class="badge badge-teal">Semana 1</span>
+          <div>
+            <div class="card-title">Fundamentos del porcentaje</div>
+            <div class="card-subtitle">Fracción · decimal · porcentaje · cálculo de parte, todo y tasa</div>
+          </div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul class="nice-list">
+          <li>Los porcentajes y su relación con los números racionales.</li>
+          <li>Expresión decimal de un porcentaje. Conversión entre fracciones, decimales y porcentajes.</li>
+          <li>Cálculo de la parte, el todo y la tasa porcentual en situaciones contextualizadas.</li>
+          <li>Introducción y exploración de la situación disparadora del corredor.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card card-teal">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-header-left">
+          <span class="badge badge-teal">Semana 2</span>
+          <div>
+            <div class="card-title">Aumentos y descuentos · Índice de variación porcentual</div>
+            <div class="card-subtitle">Factor multiplicador · IVP · variaciones encadenadas</div>
+          </div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul class="nice-list">
+          <li>Aumento y descuento como una operación única (factor multiplicador).</li>
+          <li>Índice de variación porcentual (IVP) como factor: 1 + r/100 y 1 − r/100.</li>
+          <li>Precio final a partir del factor. Aplicaciones: precios, impuestos, rebajas.</li>
+          <li>Introducción a aumentos y descuentos sucesivos.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card card-teal">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-header-left">
+          <span class="badge badge-teal">Semana 3</span>
+          <div>
+            <div class="card-title">Porcentajes sucesivos y encadenados</div>
+            <div class="card-subtitle">Por qué no se suman · efecto multiplicativo</div>
+          </div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul class="nice-list">
+          <li>Aumentos y descuentos sucesivos: los factores se multiplican, no se suman.</li>
+          <li>Reconocimiento del efecto multiplicativo de las variaciones porcentuales.</li>
+          <li>Modelo del corredor revisitado: fracción recorrida = 1 − 0,75ⁿ.</li>
+          <li>Aplicaciones: población, ahorro, descuentos en cadena, IVA encadenado.</li>
+          <li>Evaluación de proceso (instancia formativa).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card card-amber">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-header-left">
+          <span class="badge badge-amber">Semana 4</span>
+          <div>
+            <div class="card-title">Comparación de variaciones y sentido inverso</div>
+            <div class="card-subtitle">Índices comparativos · valor inicial · problemas inversos</div>
+          </div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul class="nice-list">
+          <li>Comparación de variaciones mediante índices de variación.</li>
+          <li>Interpretación del valor final e inicial según aumento o disminución total.</li>
+          <li>Cálculo del valor original a partir del valor final y el porcentaje.</li>
+          <li>Problemas inversos contextualizados.</li>
+          <li>Integración del bloque de porcentajes.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="block-label prob" style="margin-top: 0.5rem;">Bloque 2 · Probabilidad</div>
+
+    <div class="card card-purple">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-header-left">
+          <span class="badge badge-purple">Semana 5</span>
+          <div>
+            <div class="card-title">Introducción a la probabilidad</div>
+            <div class="card-subtitle">Espacio muestral · Laplace · sucesos complementarios</div>
+          </div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul class="nice-list">
+          <li>Experimento aleatorio, espacio muestral y suceso.</li>
+          <li>Clasificación de sucesos: imposibles, seguros y probables.</li>
+          <li>Probabilidad clásica (definición de Laplace) y frecuentista.</li>
+          <li>Sucesos complementarios.</li>
+          <li>Probabilidad de la unión e intersección de sucesos.</li>
+          <li>Comparación de probabilidades en distintos registros: porcentajes, fracciones, decimales.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card card-purple">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-header-left">
+          <span class="badge badge-purple">Semana 6</span>
+          <div>
+            <div class="card-title">Probabilidad compuesta</div>
+            <div class="card-subtitle">Sucesos dependientes e independientes · evaluación final</div>
+          </div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <ul class="nice-list">
+          <li>Sucesos dependientes e independientes: definición y reconocimiento.</li>
+          <li>Regla del producto para la probabilidad de sucesos independientes.</li>
+          <li>Tablas de contingencia como herramienta de organización.</li>
+          <li>Introducción a la probabilidad condicional.</li>
+          <li>Revisión integradora y evaluación final de la unidad.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CLASES ── -->
+  <div id="sec-clases" class="section">
+    <div class="section-title">📋 Cronograma de clases</div>
+
+    <div class="highlight">
+      <p>30 clases de 45 minutos · 5 clases por semana. Las clases 1 a 5 están completamente desarrolladas; las clases 6 a 30 forman parte del cronograma planificado.</p>
+    </div>
+
+    <!-- Semana 1 -->
+    <div class="card card-teal">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-header-left">
+          <span class="badge badge-teal">Semana 1</span>
+          <div>
+            <div class="card-title">Fundamentos del porcentaje</div>
+            <div class="card-subtitle">Clases 1–5 · desarrolladas</div>
+          </div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="clases-grid">
+          <div class="clase-card">
+            <div class="clase-num">Clase 1</div>
+            <div class="clase-name">El corredor y los porcentajes que no suman</div>
+            <div class="clase-desc">Situación disparadora · Diagnóstico informal · Fracciones, decimales y porcentajes.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 2</div>
+            <div class="clase-name">Las tres caras del porcentaje</div>
+            <div class="clase-desc">Ruleta de conversiones · Cálculo de parte, todo y tasa.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 3</div>
+            <div class="clase-name">Aumentos y descuentos como una sola operación</div>
+            <div class="clase-desc">Factor multiplicador · Índice de variación porcentual (IVP).</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 4</div>
+            <div class="clase-name">Porcentajes encadenados</div>
+            <div class="clase-desc">La trampa del 30% · Factores que se multiplican · El viaje del precio.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 5</div>
+            <div class="clase-name">Problemas contextualizados y cierre de semana</div>
+            <div class="clase-desc">Ahorro, precios, población · Mini-mapa conceptual · Desafío con raíces.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Semana 2 -->
+    <div class="card card-teal">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-header-left">
+          <span class="badge badge-teal">Semana 2</span>
+          <div>
+            <div class="card-title">Aumentos y descuentos · IVP</div>
+            <div class="card-subtitle">Clases 6–10 · planificadas</div>
+          </div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="clases-grid">
+          <div class="clase-card">
+            <div class="clase-num">Clase 6</div>
+            <div class="clase-name">Profundización del IVP</div>
+            <div class="clase-desc">Retomar problemas 5 y 6 pendientes · Valor original dado el final.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 7</div>
+            <div class="clase-name">IVA y precios: contextos reales</div>
+            <div class="clase-desc">Aplicaciones con impuestos, rebajas y listas de precios.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 8</div>
+            <div class="clase-name">Aumentos y descuentos sucesivos I</div>
+            <div class="clase-desc">Primeros encadenamientos: dos variaciones seguidas.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 9</div>
+            <div class="clase-name">Aumentos y descuentos sucesivos II</div>
+            <div class="clase-desc">Tres o más variaciones · Comparación de estrategias.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 10</div>
+            <div class="clase-name">Taller: precios, impuestos, rebajas</div>
+            <div class="clase-desc">Situaciones reales en grupos · Trabajo colaborativo.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Semana 3 -->
+    <div class="card card-teal">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-header-left">
+          <span class="badge badge-teal">Semana 3</span>
+          <div>
+            <div class="card-title">Sucesivos y encadenados</div>
+            <div class="card-subtitle">Clases 11–15 · planificadas</div>
+          </div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="clases-grid">
+          <div class="clase-card">
+            <div class="clase-num">Clase 11</div>
+            <div class="clase-name">Por qué no se suman los porcentajes</div>
+            <div class="clase-desc">Construcción del argumento · Ejemplos y contraejemplos.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 12</div>
+            <div class="clase-name">Modelo del corredor revisitado</div>
+            <div class="clase-desc">Fórmula 1 − 0,75ⁿ · Conexión con el factor multiplicador.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 13</div>
+            <div class="clase-name">Aplicaciones: población y ahorro</div>
+            <div class="clase-desc">Crecimiento poblacional · Interés compuesto introductorio.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 14</div>
+            <div class="clase-name">Descuentos en cadena y IVA</div>
+            <div class="clase-desc">Justificación del descuento de IVA del 18,03% vs. 22%.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 15</div>
+            <div class="clase-name">Evaluación de proceso</div>
+            <div class="clase-desc">Instancia formativa · Devolución y análisis del error.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Semana 4 -->
+    <div class="card card-amber">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-header-left">
+          <span class="badge badge-amber">Semana 4</span>
+          <div>
+            <div class="card-title">Comparación y sentido inverso</div>
+            <div class="card-subtitle">Clases 16–20 · planificadas</div>
+          </div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="clases-grid">
+          <div class="clase-card">
+            <div class="clase-num">Clase 16</div>
+            <div class="clase-name">Comparación con índices de variación</div>
+            <div class="clase-desc">¿Qué descuento conviene? · Decisiones fundamentadas.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 17</div>
+            <div class="clase-name">Interpretación del valor inicial</div>
+            <div class="clase-desc">Dado el valor final y el porcentaje, hallar el original.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 18</div>
+            <div class="clase-name">Problemas inversos I</div>
+            <div class="clase-desc">Situaciones donde se conoce el resultado y se busca la base.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 19</div>
+            <div class="clase-name">Problemas inversos II</div>
+            <div class="clase-desc">Contextos financieros y cotidianos · Trabajo en parejas.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 20</div>
+            <div class="clase-name">Integración del bloque de porcentajes</div>
+            <div class="clase-desc">Síntesis · mapa conceptual colectivo · preparación para probabilidad.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Semana 5 -->
+    <div class="card card-purple">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-header-left">
+          <span class="badge badge-purple">Semana 5</span>
+          <div>
+            <div class="card-title">Introducción a la probabilidad</div>
+            <div class="card-subtitle">Clases 21–25 · planificadas</div>
+          </div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="clases-grid">
+          <div class="clase-card">
+            <div class="clase-num">Clase 21</div>
+            <div class="clase-name">Experimento, espacio muestral y suceso</div>
+            <div class="clase-desc">Retomar saberes previos · Clasificación de sucesos.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 22</div>
+            <div class="clase-name">Probabilidad clásica y Laplace</div>
+            <div class="clase-desc">Definición de Laplace · Cálculo de probabilidades simples.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 23</div>
+            <div class="clase-name">Probabilidad frecuentista</div>
+            <div class="clase-desc">Experimentación · Comparación con probabilidad teórica.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 24</div>
+            <div class="clase-name">Sucesos complementarios · unión e intersección</div>
+            <div class="clase-desc">Diagramas de Venn · Cálculo de probabilidades compuestas simples.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 25</div>
+            <div class="clase-name">Probabilidad en distintos registros</div>
+            <div class="clase-desc">Comparar probabilidades en %, fracción y decimal · Contextos reales.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Semana 6 -->
+    <div class="card card-purple">
+      <div class="card-header" onclick="toggleCard(this)">
+        <div class="card-header-left">
+          <span class="badge badge-purple">Semana 6</span>
+          <div>
+            <div class="card-title">Probabilidad compuesta y cierre</div>
+            <div class="card-subtitle">Clases 26–30 · planificadas</div>
+          </div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="clases-grid">
+          <div class="clase-card">
+            <div class="clase-num">Clase 26</div>
+            <div class="clase-name">Sucesos dependientes e independientes</div>
+            <div class="clase-desc">Definición · Conjeturas y validación experimental.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 27</div>
+            <div class="clase-name">Regla del producto</div>
+            <div class="clase-desc">Probabilidad de la ocurrencia conjunta de sucesos independientes.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 28</div>
+            <div class="clase-name">Tablas de contingencia</div>
+            <div class="clase-desc">Organización de datos · Lectura e interpretación.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 29</div>
+            <div class="clase-name">Probabilidad condicional (introducción)</div>
+            <div class="clase-desc">Intuición del concepto a partir de tablas y contextos.</div>
+          </div>
+          <div class="clase-card">
+            <div class="clase-num">Clase 30</div>
+            <div class="clase-name">Revisión integradora y evaluación final</div>
+            <div class="clase-desc">Síntesis de la unidad · Evaluación sumativa.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SABERES PREVIOS ── -->
+  <div id="sec-previos" class="section">
+    <div class="section-title">🔑 Saberes previos requeridos</div>
+    <div class="card card-teal" style="margin-bottom: 0.6rem;">
+      <p class="met-group-title" style="color: var(--teal);">Número y operaciones</p>
+      <ul class="nice-list">
+        <li>Conjuntos numéricos: naturales, enteros, racionales y reales. Representación decimal y ubicación en la recta numérica.</li>
+        <li>Operatoria en ℝ: suma, resta, multiplicación, división. Propiedades: conmutativa, asociativa, distributiva. Jerarquía de operaciones.</li>
+        <li>Cálculo de porcentajes simples: 10%, 25%, 50%. Conversión entre fracciones, decimales y porcentajes.</li>
+        <li>Reconocimiento de situaciones de proporcionalidad directa: razones y proporciones en contextos cotidianos.</li>
+      </ul>
+    </div>
+    <div class="card card-purple">
+      <p class="met-group-title" style="color: var(--purple);">Probabilidad y conteo</p>
+      <ul class="nice-list">
+        <li>Técnicas de conteo: diagrama de árbol y tabla de doble entrada.</li>
+        <li>Experimento aleatorio, espacio muestral y suceso.</li>
+        <li>Definición de Laplace (primer acercamiento).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── OBJETIVOS ── -->
+  <div id="sec-objetivos" class="section">
+    <div class="section-title">🎯 Objetivos de aprendizaje</div>
+    <p style="font-size: 13px; color: var(--muted); margin-bottom: 1rem;">Hacé clic en cada objetivo para ver sus indicadores de evaluación.</p>
+
+    <div class="block-label porc">Bloque porcentajes</div>
+
+    <div class="obj-card">
+      <div class="obj-head" onclick="toggleObj(this)">
+        <div class="obj-num">1</div>
+        <div class="obj-text">Aplicar aumentos o descuentos sucesivos sobre una misma cantidad inicial, utilizando procedimientos numéricos y/o tecnológicos para determinar el valor final.</div>
+        <span class="chevron" style="font-size:12px;color:var(--muted);flex-shrink:0;margin-left:6px;">▼</span>
+      </div>
+      <div class="obj-indicators">
+        <ul>
+          <li>Reconoce el porcentaje de incremento o disminución implicado en cada variación sucesiva.</li>
+          <li>Elige estrategias adecuadas (cálculo manual, calculadora, tablas, planillas) para resolver problemas de variaciones encadenadas.</li>
+          <li>Justifica los procedimientos utilizados, explicando el sentido de cada variación aplicada.</li>
+          <li>Determina si el valor final es mayor, menor o igual al inicial luego de aplicar aumentos o descuentos encadenados.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="obj-card">
+      <div class="obj-head" onclick="toggleObj(this)">
+        <div class="obj-num">2</div>
+        <div class="obj-text">Resolver problemas contextualizados (precios, impuestos, rebajas, población) que involucren variaciones porcentuales, justificando los procedimientos.</div>
+        <span class="chevron" style="font-size:12px;color:var(--muted);flex-shrink:0;margin-left:6px;">▼</span>
+      </div>
+      <div class="obj-indicators">
+        <ul>
+          <li>Identifica y aplica el concepto de porcentaje en situaciones de ahorro, gasto y toma de decisiones financieras.</li>
+          <li>Resuelve situaciones reales que requieren encadenar dos o más variaciones porcentuales (aumentos, descuentos o combinaciones).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="obj-card">
+      <div class="obj-head" onclick="toggleObj(this)">
+        <div class="obj-num">3</div>
+        <div class="obj-text">Reconocer que la aplicación encadenada de porcentajes no equivale a sumar o restar los porcentajes, e identificar el efecto multiplicativo.</div>
+        <span class="chevron" style="font-size:12px;color:var(--muted);flex-shrink:0;margin-left:6px;">▼</span>
+      </div>
+      <div class="obj-indicators">
+        <ul>
+          <li>Compara e interpreta por qué la aplicación sucesiva genera un efecto multiplicativo y no aditivo, con ejemplos numéricos o de contexto real.</li>
+          <li>Explica situaciones donde los porcentajes encadenados pueden inducir a error si se asume que basta sumar o restar.</li>
+          <li>Justifica casos reales como el descuento de IVA del 18,03% explicando su diferencia con el 22% original.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="obj-card">
+      <div class="obj-head" onclick="toggleObj(this)">
+        <div class="obj-num">4</div>
+        <div class="obj-text">Identificar, interpretar y emplear correctamente el índice de variación porcentual como factor multiplicador para modelar situaciones de aumentos y disminuciones.</div>
+        <span class="chevron" style="font-size:12px;color:var(--muted);flex-shrink:0;margin-left:6px;">▼</span>
+      </div>
+      <div class="obj-indicators">
+        <ul>
+          <li>Utiliza el IVP para modelar aumentos y disminuciones sucesivas, describiendo su funcionamiento como factor multiplicador.</li>
+          <li>Reconoce cuál es el porcentaje de aumento o disminución a partir del índice de variación.</li>
+          <li>Decide la conveniencia entre diferentes situaciones comparando sus índices.</li>
+          <li>Infiere la relación entre valor inicial y valor final conociendo el IVP.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="block-label prob" style="margin-top: 0.25rem;">Bloque probabilidad</div>
+
+    <div class="obj-card">
+      <div class="obj-head" onclick="toggleObj(this)">
+        <div class="obj-num" style="background: var(--purple-mid);">5</div>
+        <div class="obj-text">Aplicar la regla de Laplace para calcular la probabilidad de ocurrencia de sucesos simples y compuestos.</div>
+        <span class="chevron" style="font-size:12px;color:var(--muted);flex-shrink:0;margin-left:6px;">▼</span>
+      </div>
+      <div class="obj-indicators" style="background: #F7F5FF;">
+        <ul>
+          <li>Calcula probabilidades de sucesos simples y compuestos.</li>
+          <li>Interpreta resultados probabilísticos en situaciones reales, relacionando conclusiones con el contexto.</li>
+          <li>Compara la probabilidad de distintos sucesos en diferentes registros (porcentajes, fracciones, decimales).</li>
+          <li>Formula hipótesis sobre sucesos aleatorios y las analiza usando Laplace.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="obj-card">
+      <div class="obj-head" onclick="toggleObj(this)">
+        <div class="obj-num" style="background: var(--purple-mid);">6</div>
+        <div class="obj-text">Reconocer si dos sucesos son dependientes o independientes, y calcular la probabilidad de su ocurrencia conjunta.</div>
+        <span class="chevron" style="font-size:12px;color:var(--muted);flex-shrink:0;margin-left:6px;">▼</span>
+      </div>
+      <div class="obj-indicators" style="background: #F7F5FF;">
+        <ul>
+          <li>Estudia la dependencia o independencia entre dos sucesos, elabora conjeturas y las valida.</li>
+          <li>Analiza cómo las relaciones entre sucesos inciden en los resultados e interpreta las conclusiones.</li>
+          <li>Formula estrategias para calcular la probabilidad de dos sucesos independientes y las generaliza.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── METODOLOGÍA ── -->
+  <div id="sec-metodologia" class="section">
+    <div class="section-title">🛠 Sugerencias metodológicas</div>
+
+    <div class="card card-teal" style="margin-bottom: 0.6rem;">
+      <p class="met-group-title" style="color: var(--teal);">Porcentajes: enfoque conceptual y contextualizado</p>
+      <ul class="nice-list">
+        <li>Resignificar el porcentaje como número racional en distintas representaciones (fracción, decimal, porcentaje), usando la situación del corredor como hilo conductor.</li>
+        <li>Trabajar contenidos económicos y financieros en contextos reales: precios, impuestos, rebajas, ahorro, inversiones.</li>
+        <li>Promover el análisis comparativo de estrategias (mentales, manuales, con calculadora, con planilla digital) para resolver problemas porcentuales.</li>
+        <li>Guiar el uso de la calculadora con criterio crítico: herramienta de verificación y exploración, no de sustitución del razonamiento.</li>
+        <li>Diseñar actividades de toma de decisiones fundamentadas: comparar promociones, tarifas, inversiones basándose en variaciones porcentuales.</li>
+      </ul>
+    </div>
+
+    <div class="card card-purple" style="margin-bottom: 0.6rem;">
+      <p class="met-group-title" style="color: var(--purple);">Probabilidad: experimentación y razonamiento</p>
+      <ul class="nice-list">
+        <li>Retomar la definición de Laplace y las clasificaciones de sucesos vinculándolas a experiencias aleatorias del entorno del estudiantado.</li>
+        <li>Desarrollar la capacidad de estimar, comparar y justificar probabilidades mediante la experimentación y el razonamiento.</li>
+        <li>Favorecer la comprensión de la incertidumbre y el análisis de situaciones que involucren el azar en contextos cotidianos.</li>
+        <li>Usar herramientas informáticas para modelizar experimentos aleatorios sin profundizar en análisis estadístico.</li>
+        <li>Diseñar experiencias que integren probabilidad con ciencias sociales: situaciones vinculadas a derechos humanos y perspectiva de género.</li>
+      </ul>
+    </div>
+
+    <div class="card card-dark">
+      <p class="met-group-title" style="color: var(--teal);">Pedagógica</p>
+      <ul class="nice-list">
+        <li>Dar continuidad a los saberes del eje número, resignificándolos en nuevos contextos.</li>
+        <li>Favorecer el trabajo colaborativo y la discusión de estrategias entre pares.</li>
+        <li>Incorporar el análisis del error como instancia de aprendizaje: revisar, contrastar y justificar procedimientos.</li>
+        <li>Promover la argumentación: que el estudiantado explique por qué una estrategia es más eficiente según la situación.</li>
+        <li>Usar el cierre de cada clase como diagnóstico docente (ej: «Hoy aprendí / me sorprendió / todavía no entiendo»).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── EVALUACIÓN ── -->
+  <div id="sec-evaluacion" class="section">
+    <div class="section-title">✅ Estrategia de evaluación</div>
+
+    <div class="eval-grid">
+      <div class="eval-card">
+        <div class="eval-icon">🔍</div>
+        <div class="eval-type">Diagnóstica</div>
+        <div class="eval-moment">Clase 1</div>
+        <div class="eval-desc">La situación del corredor actúa como diagnóstico informal. El cierre «Hoy aprendí / me sorprendió / todavía no entiendo» sirve como relevamiento de punto de partida.</div>
+      </div>
+      <div class="eval-card">
+        <div class="eval-icon">📋</div>
+        <div class="eval-type">Formativa</div>
+        <div class="eval-moment">Durante toda la unidad</div>
+        <div class="eval-desc">Observación del proceso, corrección de actividades, análisis del error, mini-mapas conceptuales semanales, rúbricas de autoevaluación. Instancia formal en clase 15.</div>
+      </div>
+      <div class="eval-card">
+        <div class="eval-icon">📝</div>
+        <div class="eval-type">Sumativa</div>
+        <div class="eval-moment">Clase 30</div>
+        <div class="eval-desc">Prueba escrita integradora que abarca porcentajes (variaciones encadenadas, IVP, problemas inversos) y probabilidad (Laplace, sucesos dependientes e independientes).</div>
+      </div>
+    </div>
+
+    <div class="card card-amber">
+      <p style="font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 6px;">📦 Recursos y materiales</p>
+      <ul class="nice-list">
+        <li>Programa de Matemática – 8.° EBI (Comisión de Programa, versión final 2026).</li>
+        <li>Calculadoras científicas y planillas digitales (Google Sheets / Excel) para exploración de variaciones porcentuales.</li>
+        <li>Herramientas informáticas para modelización de experimentos aleatorios (simuladores, GeoGebra).</li>
+        <li>Fichas de actividades contextualizadas: precios, impuestos, rebajas, datos de población.</li>
+        <li>Tablas de contingencia y diagramas de Venn para el bloque de probabilidad.</li>
+        <li>Rúbricas de autoevaluación y coevaluación.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <div>
+      <div class="footer-name">Prof. Lucas Barboza</div>
+      <div class="footer-meta">Matemática · 8.° año EBI · 2026</div>
+    </div>
+    <div class="footer-meta">Porcentajes y Probabilidad · 6 semanas · 30 clases</div>
+  </div>
+
+</div>
+
+<script>
+  function showSection(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('sec-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+  function toggleCard(header) {
+    const body = header.nextElementSibling;
+    const chevron = header.querySelector('.chevron');
+    body.classList.toggle('open');
+    chevron.classList.toggle('open');
+  }
+  function toggleObj(head) {
+    const ind = head.nextElementSibling;
+    const chevron = head.querySelector('.chevron');
+    ind.classList.toggle('open');
+    chevron.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
